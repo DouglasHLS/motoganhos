@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f172a" />
+<title>MotoGanhos — Corridas, Km e Gasolina</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #0f172a;
+    --border: rgba(148, 163, 184, .14);
+    --border-strong: #334155;
+    --text: #f8fafc;
+    --text-dim: #94a3b8;
+    --text-dim-2: #64748b;
+    --emerald: #10b981;
+    --emerald-dark: #065f46;
+    --amber: #f59e0b;
+    --rose: #ef4444;
+    --sky: #38bdf8;
+    --violet: #8b5cf6;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 14px rgba(0,0,0,.35);
+    --shadow-lg: 0 20px 50px rgba(0,0,0,.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 3.5rem;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, select, textarea { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---------- Login ---------- */
+  .login {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 60%);
+    padding: 1rem;
+  }
+  .login-card {
+    width: 100%; max-width: 380px;
+    background: rgba(30, 41, 59, .85);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem 1.75rem;
+    box-shadow: 0 0 40px rgba(16,185,129,.15), var(--shadow-lg);
+    display: flex; flex-direction: column; gap: 1.25rem;
+  }
+  .login-logo {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: rgba(16,185,129,.15);
+    border: 1px solid rgba(16,185,129,.3);
+    color: var(--emerald);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto;
+  }
+  .login-title { text-align: center; }
+  .login-title h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+  .login-title p { font-size: .75rem; color: var(--text-dim); margin-top: .35rem; }
+
+  .field { display: flex; flex-direction: column; gap: .4rem; }
+  .field-label { font-size: .72rem; font-weight: 500; color: var(--text-dim); }
+  .field-input-wrap { position: relative; }
+  .field-input-wrap .icon-left {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim-2); pointer-events: none;
+  }
+  .field-input-wrap .icon-right {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    padding: 4px; border-radius: 6px; color: var(--text-dim-2);
+  }
+  .field-input-wrap .icon-right:hover { color: var(--text); background: rgba(148,163,184,.1); }
+
+  .input, .select {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: .7rem .9rem;
+    font-size: .875rem;
+    color: var(--text);
+    transition: border-color .15s;
+  }
+  .input::placeholder { color: var(--text-dim-2); }
+  .input:focus, .select:focus { outline: none; border-color: var(--emerald); }
+  .input.with-left { padding-left: 2.4rem; }
+  .input.with-right { padding-right: 2.4rem; }
+  .input.error { border-color: var(--rose); }
+
+  .error-msg {
+    display: flex; align-items: center; gap: .4rem;
+    font-size: .72rem; color: #fda4af;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: .5rem; padding: .8rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: .85rem; font-weight: 700;
+    transition: background .15s, transform .1s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--emerald); color: #052e1a; box-shadow: 0 6px 20px rgba(16,185,129,.25); }
+  .btn-primary:hover { background: #34d399; }
+  .btn-amber { background: var(--amber); color: #1c1400; box-shadow: 0 6px 20px rgba(245,158,11,.2); }
+  .btn-amber:hover { background: #fbbf24; }
+  .btn-rose { background: var(--rose); color: #fff; box-shadow: 0 6px 20px rgba(239,68,68,.2); }
+  .btn-rose:hover { background: #f87171; }
+  .btn-violet { background: var(--violet); color: #fff; }
+  .btn-violet:hover { background: #a78bfa; }
+  .btn-ghost {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: #cbd5e1;
+    font-weight: 500;
+    font-size: .72rem;
+    padding: .5rem .75rem;
+  }
+  .btn-ghost:hover { background: #334155; }
+  .btn-danger {
+    background: rgba(239,68,68,.1);
+    border: 1px solid rgba(239,68,68,.25);
+    color: #fca5a5;
+    font-weight: 500;
+    font-size: .72rem;
+    padding: .5rem .75rem;
+  }
+  .btn-danger:hover { background: rgba(239,68,68,.2); }
+  .btn-logout {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: #cbd5e1;
+    font-weight: 500;
+    font-size: .72rem;
+    padding: .5rem .75rem;
+  }
+  .btn-logout:hover { background: #334155; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+  .shake { animation: shake .4s ease; }
+
+  /* ---------- App shell ---------- */
+  .app-header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(15,23,42,.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .app-header-inner {
+    max-width: 1100px; margin: 0 auto;
+    padding: .75rem 1rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .75rem;
+  }
+  .brand { display: flex; align-items: center; gap: .75rem; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(16,185,129,.15);
+    border: 1px solid rgba(16,185,129,.3);
+    color: var(--emerald);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
+  .brand-sub { font-size: .7rem; color: var(--text-dim); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+  main {
+    max-width: 1100px; margin: 0 auto;
+    padding: 1.25rem 1rem 0;
+    display: flex; flex-direction: column; gap: 1.25rem;
+  }
+
+  .card {
+    background: rgba(30,41,59,.85);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(10px);
+  }
+
+  .banner-demo {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-radius: var(--radius);
+    background: rgba(56,189,248,.1);
+    border: 1px solid rgba(56,189,248,.25);
+    color: #bae6fd;
+    font-size: .78rem;
+  }
+  .banner-demo button {
+    padding: .4rem .75rem;
+    border-radius: var(--radius-sm);
+    background: rgba(56,189,248,.2);
+    border: 1px solid rgba(56,189,248,.3);
+    color: #bae6fd;
+    font-weight: 600;
+    font-size: .72rem;
+  }
+  .banner-demo button:hover { background: rgba(56,189,248,.3); }
+
+  .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+  .segment {
+    display: flex; gap: .25rem;
+    background: rgba(15,23,42,.9);
+    padding: .25rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+  }
+  .segment button {
+    padding: .4rem .75rem;
+    border-radius: 8px;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    transition: background .15s, color .15s;
+  }
+  .segment button:hover { background: #1e293b; color: var(--text); }
+  .segment button.active { background: var(--emerald); color: #052e1a; }
+  .segment button.active.amber { background: var(--amber); color: #1c1400; }
+  .segment button.active.rose { background: var(--rose); color: #fff; }
+  .segment button.active.slate { background: #334155; color: #fff; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .75rem;
+  }
+  @media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+
+  .kpi { padding: 1rem; }
+  .kpi-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+  .kpi-label { font-size: .72rem; color: var(--text-dim); font-weight: 500; }
+  .kpi-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .kpi-icon.emerald { background: rgba(16,185,129,.15); color: var(--emerald); }
+  .kpi-icon.rose { background: rgba(239,68,68,.15); color: var(--rose); }
+  .kpi-icon.sky { background: rgba(56,189,248,.15); color: var(--sky); }
+  .kpi-icon.amber { background: rgba(245,158,11,.15); color: var(--amber); }
+  .kpi-value { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
+  .kpi-value.emerald { color: var(--emerald); }
+  .kpi-value.rose { color: var(--rose); }
+  .kpi-value.sky { color: var(--sky); }
+  .kpi-value.amber { color: var(--amber); }
+  .kpi-value.negative { color: var(--rose); }
+  .kpi-sub { font-size: .7rem; color: var(--text-dim); margin-top: .25rem; }
+
+  .grid-main { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+  @media (min-width: 1000px) { .grid-main { grid-template-columns: 5fr 7fr; } }
+
+  .panel { padding: 1rem 1.1rem; }
+
+  .panel-title { font-size: .9rem; font-weight: 700; margin-bottom: .25rem; }
+  .panel-sub { font-size: .72rem; color: var(--text-dim); margin-bottom: .9rem; }
+
+  .form-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; background: rgba(15,23,42,.9); padding: .25rem; border-radius: 12px; border: 1px solid var(--border-strong); margin-bottom: 1.1rem; }
+  .form-tabs button {
+    padding: .55rem .5rem;
+    border-radius: 8px;
+    font-size: .72rem; font-weight: 700;
+    color: var(--text-dim);
+    display: flex; align-items: center; justify-content: center; gap: .35rem;
+  }
+  .form-tabs button:hover { background: #1e293b; color: var(--text); }
+  .form-tabs button.active.ride { background: var(--emerald); color: #052e1a; }
+  .form-tabs button.active.km { background: var(--amber); color: #1c1400; }
+  .form-tabs button.active.fuel { background: var(--rose); color: #fff; }
+
+  .form-stack { display: flex; flex-direction: column; gap: .85rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+  .app-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .35rem; }
+  .app-chip {
+    padding: .55rem .25rem;
+    border-radius: 10px;
+    font-size: .72rem; font-weight: 700;
+    text-align: center;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: #cbd5e1;
+    transition: border-color .15s, background .15s;
+  }
+  .app-chip:hover { border-color: #475569; }
+  .app-chip.active.uber   { background: rgba(16,185,129,.2); border-color: #34d399; color: #fff; }
+  .app-chip.active.99     { background: rgba(245,158,11,.2); border-color: #fbbf24; color: #fff; }
+  .app-chip.active.ifood  { background: rgba(239,68,68,.2);  border-color: #f87171; color: #fff; }
+  .app-chip.active.lala   { background: rgba(249,115,22,.2); border-color: #fb923c; color: #fff; }
+  .app-chip.active.rappi  { background: rgba(236,72,153,.2); border-color: #f472b6; color: #fff; }
+  .app-chip.active.part   { background: rgba(56,189,248,.2); border-color: #7dd3fc; color: #fff; }
+
+  .preview-box {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .65rem .85rem;
+    background: rgba(245,158,11,.1);
+    border: 1px solid rgba(245,158,11,.25);
+    border-radius: var(--radius-sm);
+    font-size: .72rem;
+    color: #fde68a;
+  }
+  .preview-box strong { color: var(--amber); font-size: .85rem; }
+
+  .chart-wrap { position: relative; height: 240px; width: 100%; }
+  .chart-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+
+  .chart-badge {
+    font-size: .7rem; font-weight: 600;
+    padding: .3rem .6rem;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: #cbd5e1;
+  }
+
+  .summary-grid { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+  @media (min-width: 640px) { .summary-grid { grid-template-columns: 1fr 1fr; } }
+  .summary-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .7rem .8rem;
+    background: rgba(15,23,42,.75);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .summary-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .summary-name { font-size: .75rem; font-weight: 600; }
+  .summary-meta { font-size: .68rem; color: var(--text-dim); }
+  .summary-value { font-size: .82rem; font-weight: 800; color: var(--emerald); }
+  .summary-empty { grid-column: 1 / -1; text-align: center; font-size: .72rem; color: var(--text-dim); padding: .75rem 0; }
+
+  .history-list { display: flex; flex-direction: column; gap: .6rem; }
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem;
+    padding: .7rem .8rem;
+    background: rgba(15,23,42,.75);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    transition: border-color .15s;
+  }
+  .history-item:hover { border-color: #475569; }
+  .history-body { min-width: 0; flex: 1; }
+  .history-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .25rem; }
+  .history-date { font-size: .7rem; color: var(--text-dim); }
+  .history-detail { font-size: .72rem; color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .history-actions { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
+  .history-value { font-size: .82rem; font-weight: 800; }
+  .history-value.emerald { color: var(--emerald); }
+  .history-value.amber { color: var(--amber); }
+  .history-value.rose { color: var(--rose); }
+  .history-del {
+    padding: .3rem;
+    border-radius: 8px;
+    color: var(--text-dim-2);
+  }
+  .history-del:hover { color: var(--rose); background: rgba(239,68,68,.1); }
+
+  .badge {
+    padding: .15rem .45rem;
+    border-radius: 6px;
+    font-size: .65rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .badge.uber   { background: rgba(16,185,129,.15); color: #6ee7b7; border-color: rgba(16,185,129,.3); }
+  .badge.99     { background: rgba(245,158,11,.15); color: #fcd34d; border-color: rgba(245,158,11,.3); }
+  .badge.ifood  { background: rgba(239,68,68,.15);  color: #fca5a5; border-color: rgba(239,68,68,.3); }
+  .badge.lala   { background: rgba(249,115,22,.15); color: #fdba74; border-color: rgba(249,115,22,.3); }
+  .badge.rappi  { background: rgba(236,72,153,.15); color: #f9a8d4; border-color: rgba(236,72,153,.3); }
+  .badge.part   { background: rgba(56,189,248,.15); color: #7dd3fc; border-color: rgba(56,189,248,.3); }
+  .badge.km     { background: rgba(245,158,11,.15); color: #fcd34d; border-color: rgba(245,158,11,.3); }
+  .badge.fuel   { background: rgba(239,68,68,.15);  color: #fca5a5; border-color: rgba(239,68,68,.3); }
+  .badge.other  { background: rgba(148,163,184,.15); color: #cbd5e1; border-color: rgba(148,163,184,.3); }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: .75rem;
+    color: var(--text-dim);
+  }
+
+  /* Modals */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(2,6,23,.75);
+    backdrop-filter: blur(4px);
+    padding: 1rem;
+  }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    max-width: 480px; width: 100%;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .modal-card.narrow { max-width: 380px; }
+  .modal-head { display: flex; align-items: flex-start; gap: .75rem; }
+  .modal-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(239,68,68,.15); color: var(--rose);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .modal-title { font-size: .9rem; font-weight: 700; }
+  .modal-msg { font-size: .75rem; color: #cbd5e1; margin-top: .25rem; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+  .modal-close {
+    padding: .3rem;
+    border-radius: 8px;
+    color: var(--text-dim);
+  }
+  .modal-close:hover { background: #334155; color: var(--text); }
+
+  .textarea {
+    width: 100%;
+    background: #020617;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: .75rem;
+    font-size: .72rem;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color: #cbd5e1;
+    resize: vertical;
+    min-height: 140px;
+  }
+  .textarea:focus { outline: none; border-color: var(--violet); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 60;
+    display: flex; align-items: center; gap: .6rem;
+    padding: .75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    font-size: .75rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    max-width: calc(100vw - 2.5rem);
+    animation: slideIn .25s ease;
+  }
+  @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .toast-icon.emerald { color: var(--emerald); }
+  .toast-icon.rose { color: var(--rose); }
+
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .icon-sm { width: 14px; height: 14px; }
+  .icon-lg { width: 20px; height: 20px; }
+
+  @media (max-width: 480px) {
+    .form-row { grid-template-columns: 1fr; }
+    .kpi-value { font-size: 1.15rem; }
+    .panel { padding: .85rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen" class="login" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <div class="login-card" id="login-card">
+    <div class="login-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-lg" style="width:32px;height:32px">
+        <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+        <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+      </svg>
+    </div>
+    <div class="login-title">
+      <h1 id="login-title">MotoGanhos</h1>
+      <p>Acesso restrito — digite a senha para continuar</p>
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="login-password" class="field-label">Senha de acesso</label>
+        <div class="field-input-wrap">
+          <span class="icon-left" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" class="input with-left with-right" aria-describedby="login-error" />
+          <button id="toggle-password" type="button" class="icon-right" aria-label="Mostrar/ocultar senha">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="login-error" class="error-msg hidden" role="alert" aria-live="polite" style="margin-top:.5rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="login-error-text">Senha incorreta. Tente novamente.</span>
+      </p>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>Entrar</span>
+      </button>
+    </form>
+
+    <p style="font-size:.65rem;text-align:center;color:var(--text-dim-2)">Seus dados ficam salvos apenas neste navegador.</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app-content" class="hidden">
+
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-lg"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">MotoGanhos</div>
+          <div class="brand-sub">Corridas, Km do Dia &amp; Gasolina</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="btn-export-json" type="button" class="btn-ghost" title="Salvar backup em arquivo JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" style="color:var(--emerald)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Salvar</span>
+        </button>
+        <label for="input-import-json" class="btn-ghost" title="Carregar backup JSON" style="cursor:pointer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" style="color:var(--sky)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Carregar</span>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btn-export-csv" type="button" class="btn-ghost" title="Exportar planilha CSV">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" style="color:var(--amber)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>CSV</span>
+        </button>
+        <button id="btn-backup-text" type="button" class="btn-ghost" title="Copiar ou colar backup em texto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm" style="color:var(--violet)"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copiar/Colar</span>
+        </button>
+        <button id="btn-logout" type="button" class="btn-logout" title="Sair do app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sair</span>
+        </button>
+        <button id="btn-clear-all" type="button" class="btn-danger" title="Apagar todos os registros">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Limpar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="demo-banner" class="banner-demo hidden">
+      <span>Exibindo registros de exemplo. Tudo que você salvar fica guardado no navegador.</span>
+      <button id="btn-dismiss-demo" type="button">Limpar exemplo e começar do zero</button>
+    </div>
+
+    <section class="row-between">
+      <div class="segment" id="period-filters" role="group" aria-label="Filtro de período">
+        <button type="button" data-period="today" class="active">Hoje</button>
+        <button type="button" data-period="7d">7 dias</button>
+        <button type="button" data-period="month">Este mês</button>
+        <button type="button" data-period="all">Tudo</button>
+      </div>
+      <div class="row" style="font-size:.72rem;color:var(--text-dim)">
+        <label for="filter-custom-date">Data específica:</label>
+        <input id="filter-custom-date" type="date" class="input" style="padding:.4rem .6rem;font-size:.72rem;width:auto" />
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="card kpi">
+        <div class="kpi-head">
+          <span class="kpi-label">Ganhos (Corridas)</span>
+          <span class="kpi-icon emerald" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          </span>
+        </div>
+        <div id="kpi-earnings" class="kpi-value emerald">R$ 0,00</div>
+        <div id="kpi-rides-count" class="kpi-sub">0 corridas</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-head">
+          <span class="kpi-label">Gastos Gasolina</span>
+          <span class="kpi-icon rose" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>
+          </span>
+        </div>
+        <div id="kpi-fuel" class="kpi-value rose">R$ 0,00</div>
+        <div id="kpi-fuel-liters" class="kpi-sub">0,0 L abastecidos</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-head">
+          <span class="kpi-label">Lucro Líquido</span>
+          <span class="kpi-icon sky" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </span>
+        </div>
+        <div id="kpi-profit" class="kpi-value sky">R$ 0,00</div>
+        <div id="kpi-margin" class="kpi-sub">Margem: 0%</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-head">
+          <span class="kpi-label">Km Rodados</span>
+          <span class="kpi-icon amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          </span>
+        </div>
+        <div id="kpi-km" class="kpi-value amber">0,0 km</div>
+        <div id="kpi-per-km" class="kpi-sub">R$ 0,00 / km</div>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <section class="card panel">
+        <div class="form-tabs" role="tablist" aria-label="Tipo de registro">
+          <button type="button" data-tab="ride" class="active ride" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <span>Corrida</span>
+          </button>
+          <button type="button" data-tab="km" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            <span>Km Dia</span>
+          </button>
+          <button type="button" data-tab="fuel" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/></svg>
+            <span>Gasolina</span>
+          </button>
+        </div>
+
+        <form id="form-ride" class="form-stack">
+          <div>
+            <span class="field-label">Escolha o App</span>
+            <div id="app-chips" class="app-chips"></div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ride-amount" class="field-label">Valor Ganho (R$) *</label>
+              <input id="ride-amount" type="number" step="0.01" min="0.01" required placeholder="18,50" class="input" />
+            </div>
+            <div class="field">
+              <label for="ride-tip" class="field-label">Gorjeta / Extra (R$)</label>
+              <input id="ride-tip" type="number" step="0.01" min="0" placeholder="0,00" class="input" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ride-date" class="field-label">Data *</label>
+              <input id="ride-date" type="date" required class="input" />
+            </div>
+            <div class="field">
+              <label for="ride-km" class="field-label">Km da Corrida (opc.)</label>
+              <input id="ride-km" type="number" step="0.1" min="0" placeholder="Ex: 5.4" class="input" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ride-note" class="field-label">Observação (opcional)</label>
+            <input id="ride-note" type="text" maxlength="80" placeholder="Ex: Centro → Pinheiros" class="input" />
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Registrar Corrida</span>
+          </button>
+        </form>
+
+        <form id="form-km" class="form-stack hidden">
+          <div class="row-between" style="background:rgba(15,23,42,.7);padding:.5rem;border-radius:var(--radius-sm);border:1px solid var(--border-strong)">
+            <span style="font-size:.72rem;color:#cbd5e1;padding:0 .5rem">Modo:</span>
+            <div class="segment" style="background:transparent;border:none;padding:0">
+              <button type="button" id="km-mode-odometer" class="active amber" style="padding:.25rem .65rem">Odômetro</button>
+              <button type="button" id="km-mode-direct" style="padding:.25rem .65rem">Km Direto</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="km-date" class="field-label">Data *</label>
+            <input id="km-date" type="date" required class="input" />
+          </div>
+          <div id="km-odometer-fields" class="form-row">
+            <div class="field">
+              <label for="km-start" class="field-label">Km Inicial *</label>
+              <input id="km-start" type="number" step="0.1" min="0" placeholder="Ex: 24100" class="input" />
+            </div>
+            <div class="field">
+              <label for="km-end" class="field-label">Km Final *</label>
+              <input id="km-end" type="number" step="0.1" min="0" placeholder="Ex: 24235" class="input" />
+            </div>
+          </div>
+          <div id="km-direct-field" class="hidden">
+            <div class="field">
+              <label for="km-total-direct" class="field-label">Total de Km Rodados *</label>
+              <input id="km-total-direct" type="number" step="0.1" min="0.1" placeholder="Ex: 135.5" class="input" />
+            </div>
+          </div>
+          <div class="preview-box">
+            <span>Km calculados no dia:</span>
+            <strong id="km-preview-val">0,0 km</strong>
+          </div>
+          <div class="field">
+            <label for="km-note" class="field-label">Observação (opcional)</label>
+            <input id="km-note" type="text" maxlength="80" placeholder="Ex: Turno manhã + noite" class="input" />
+          </div>
+          <button type="submit" class="btn btn-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Registrar Km do Dia</span>
+          </button>
+        </form>
+
+        <form id="form-fuel" class="form-stack hidden">
+          <div class="form-row">
+            <div class="field">
+              <label for="fuel-amount" class="field-label">Valor Gasto (R$) *</label>
+              <input id="fuel-amount" type="number" step="0.01" min="0.01" required placeholder="45,00" class="input" />
+            </div>
+            <div class="field">
+              <label for="fuel-liters" class="field-label">Litros (opcional)</label>
+              <input id="fuel-liters" type="number" step="0.01" min="0" placeholder="7,50" class="input" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="fuel-date" class="field-label">Data *</label>
+              <input id="fuel-date" type="date" required class="input" />
+            </div>
+            <div class="field">
+              <label for="fuel-odo" class="field-label">Km da Moto (opc.)</label>
+              <input id="fuel-odo" type="number" step="0.1" min="0" placeholder="Ex: 24200" class="input" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="fuel-note" class="field-label">Posto / Observação</label>
+            <input id="fuel-note" type="text" maxlength="80" placeholder="Ex: Posto Ipiranga - Comum" class="input" />
+          </div>
+          <button type="submit" class="btn btn-rose">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Registrar Abastecimento</span>
+          </button>
+        </form>
+      </section>
+
+      <section style="display:flex;flex-direction:column;gap:1.25rem">
+        <div class="card panel">
+          <div class="row-between" style="margin-bottom:.75rem">
+            <div>
+              <div class="panel-title">Desempenho por App</div>
+              <div class="panel-sub" style="margin-bottom:0">Ganhos totais e quantidade de corridas</div>
+            </div>
+            <span id="avg-per-ride" class="chart-badge">Média: R$ 0,00 / corrida</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="appsChart" role="img" aria-label="Gráfico de ganhos por aplicativo"></canvas>
+          </div>
+        </div>
+
+        <div class="card panel">
+          <div class="panel-title">Resumo por Aplicativo</div>
+          <div class="panel-sub">Detalhamento do período selecionado</div>
+          <div id="app-summary-list" class="summary-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card panel">
+      <div class="row-between" style="margin-bottom:1rem">
+        <div>
+          <div class="panel-title">Histórico de Registros</div>
+          <div id="history-count-label" class="panel-sub" style="margin-bottom:0">0 registros</div>
+        </div>
+        <div class="row">
+          <div class="segment" id="type-filters" role="group" aria-label="Filtrar por tipo">
+            <button type="button" data-type="all" class="active slate">Todos</button>
+            <button type="button" data-type="ride">Corridas</button>
+            <button type="button" data-type="km">Km</button>
+            <button type="button" data-type="fuel">Gasolina</button>
+          </div>
+          <select id="filter-app-select" class="select" style="padding:.4rem .6rem;font-size:.72rem;width:auto">
+            <option value="all">Todos os Apps</option>
+          </select>
+        </div>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Confirmation modal -->
+<div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <div class="modal-head-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div>
+        <h3 id="confirm-title" class="modal-title">Confirmar ação</h3>
+        <p id="confirm-message" class="modal-msg">Tem certeza?</p>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button id="confirm-cancel" type="button" class="btn-ghost">Cancelar</button>
+      <button id="confirm-ok" type="button" class="btn-rose">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup modal -->
+<div id="backup-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+  <div class="modal-card">
+    <div class="row-between">
+      <div>
+        <h3 id="backup-title" class="modal-title">Backup por Texto</h3>
+        <p class="modal-msg">Copie o código para guardar ou cole um backup para carregar.</p>
+      </div>
+      <button id="backup-modal-close" type="button" class="modal-close" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <textarea id="backup-textarea" class="textarea" placeholder="Cole aqui o código JSON do seu backup..."></textarea>
+    <div class="modal-actions">
+      <button id="btn-copy-backup" type="button" class="btn btn-violet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>Copiar</span>
+      </button>
+      <button id="btn-paste-load" type="button" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-sm"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Carregar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden" role="status" aria-live="polite">
+  <span id="toast-icon" class="toast-icon emerald" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  </span>
+  <span id="toast-msg">Salvo com sucesso!</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =================== CONFIG =================== */
+  const KEYS = {
+    records: 'motoganhos_records_v2',
+    demo:    'motoganhos_demo_dismissed_v2',
+    auth:    'motoganhos_auth_v2'
+  };
+  const PASSWORD = 'moto2024'; // 🔐 altere aqui
+
+  const APPS = [
+    { name: 'Uber Moto',  key: 'uber',  color: '#10b981' },
+    { name: '99Moto',     key: '99',    color: '#f59e0b' },
+    { name: 'iFood',      key: 'ifood', color: '#ef4444' },
+    { name: 'Lalamove',   key: 'lala',  color: '#f97316' },
+    { name: 'Rappi',      key: 'rappi', color: '#ec4899' },
+    { name: 'Particular', key: 'part',  color: '#38bdf8' }
+  ];
+  const APP_BY_NAME = new Map(APPS.map(a => [a.name, a]));
+  const APP_KEYS = new Set(APPS.map(a => a.key));
+
+  /* =================== UTILS =================== */
+  const pad2 = n => String(n).padStart(2, '0');
+  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
+  const offsetISO = days => { const d = new Date(); d.setDate(d.getDate()-days); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; };
+  const fmtBRL = v => (Number(v)||0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+  const fmtKm  = v => (Number(v)||0).toLocaleString('pt-BR', { minimumFractionDigits:1, maximumFractionDigits:1 }) + ' km';
+  const fmtDate = iso => { if (!iso || !iso.includes('-')) return iso || ''; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; };
+  const uid = () => 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const iconSVG = (paths, cls='icon') => {
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('fill','none');
+    svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','2');
+    svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
+    svg.setAttribute('class',cls);
+    svg.innerHTML = paths;
+    return svg;
+  };
+
+  /* =================== STORAGE =================== */
+  const memory = {};
+  const store = {
+    get(k)   { try { return localStorage.getItem(k); } catch { return memory[k] ?? null; } },
+    set(k,v) { try { localStorage.setItem(k,v); } catch { memory[k]=v; } },
+    del(k)   { try { localStorage.removeItem(k); } catch { delete memory[k]; } }
+  };
+
+  /* =================== STATE =================== */
+  const state = {
+    records: [],
+    period: 'today',
+    customDate: '',
+    typeFilter: 'all',
+    appFilter: 'all',
+    activeTab: 'ride',
+    kmMode: 'odometer',
+    selectedApp: APPS[0].name,
+    isDemo: false
+  };
+  let chart = null;
+  let confirmCb = null;
+  let toastTimer = null;
+
+  /* =================== SAMPLE DATA =================== */
+  function sampleRecords() {
+    const t = todayISO(), y = offsetISO(1);
+    return [
+      { id:'d1', type:'ride', app:'Uber Moto', amount:22.5,  tip:3,   km:7.2,  date:t, note:'Centro → Vila Mariana', createdAt:Date.now()-50000 },
+      { id:'d2', type:'ride', app:'99Moto',    amount:18,    tip:0,   km:5.5,  date:t, note:'Corrida rápida',       createdAt:Date.now()-40000 },
+      { id:'d3', type:'ride', app:'iFood',     amount:15.4,  tip:2,   km:4.1,  date:t, note:'Entrega almoço',       createdAt:Date.now()-30000 },
+      { id:'d4', type:'km',   kmStart:24100, kmEnd:24215, km:115,             date:t, note:'Turno manhã + tarde',  createdAt:Date.now()-20000 },
+      { id:'d5', type:'fuel', amount:38, liters:6.2, odo:24180,               date:t, note:'Posto Shell',          createdAt:Date.now()-10000 },
+      { id:'d6', type:'ride', app:'Lalamove',  amount:34,    tip:0,   km:12,   date:y, note:'Entrega documento',    createdAt:Date.now()-90000 }
+    ];
+  }
+
+  /* =================== PERSIST =================== */
+  function load() {
+    try {
+      const raw = store.get(KEYS.records);
+      const dismissed = store.get(KEYS.demo) === '1';
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.records = parsed;
+          state.isDemo = parsed.some(r => String(r.id).startsWith('d')) && !dismissed;
+          return;
+        }
+      }
+      if (!dismissed) {
+        state.records = sampleRecords();
+        state.isDemo = true;
+        save();
+      }
+    } catch {
+      state.records = sampleRecords();
+      state.isDemo = true;
+    }
+  }
+  function save() { store.set(KEYS.records, JSON.stringify(state.records)); }
+
+  /* =================== AUTH =================== */
+  async function hash(str) {
+    try {
+      if (!crypto?.subtle) return null;
+      const buf = new TextEncoder().encode(str);
+      const dig = await crypto.subtle.digest('SHA-256', buf);
+      return [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2,'0')).join('');
+    } catch { return null; }
+  }
+  const isAuthed = () => store.get(KEYS.auth) === 'ok';
+  const setAuthed = () => store.set(KEYS.auth, 'ok');
+  const clearAuthed = () => store.del(KEYS.auth);
+
+  /* =================== RENDER =================== */
+  function filtered() {
+    return state.records.filter(r => matchPeriod(r.date));
+  }
+  function matchPeriod(date) {
+    if (state.customDate) return date === state.customDate;
+    if (state.period === 'all') return true;
+    const t = todayISO();
+    if (state.period === 'today') return date === t;
+    if (state.period === '7d')    return date >= offsetISO(6) && date <= t;
+    if (state.period === 'month') return date?.slice(0,7) === t.slice(0,7);
+    return true;
+  }
+
+  function renderKPIs(records) {
+    const rides = records.filter(r => r.type === 'ride');
+    const fuel  = records.filter(r => r.type === 'fuel');
+    const kmLog = records.filter(r => r.type === 'km');
+
+    const earn = rides.reduce((s,r) => s + (r.amount||0) + (r.tip||0), 0);
+    const gas  = fuel.reduce((s,r) => s + (r.amount||0), 0);
+    const lit  = fuel.reduce((s,r) => s + (r.liters||0), 0);
+    const profit = earn - gas;
+    const margin = earn > 0 ? Math.round((profit/earn)*100) : 0;
+
+    const loggedKm = kmLog.reduce((s,r) => s + (r.km||0), 0);
+    const rideKm   = rides.reduce((s,r) => s + (r.km||0), 0);
+    const totalKm  = loggedKm > 0 ? loggedKm : rideKm;
+    const perKm    = totalKm > 0 ? earn/totalKm : 0;
+    const avgRide  = rides.length > 0 ? earn/rides.length : 0;
+
+    $('kpi-earnings').textContent = fmtBRL(earn);
+    $('kpi-rides-count').textContent = `${rides.length} ${rides.length === 1 ? 'corrida' : 'corridas'}`;
+    $('kpi-fuel').textContent = fmtBRL(gas);
+    $('kpi-fuel-liters').textContent = `${lit.toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:2})} L abastecidos`;
+
+    const profitEl = $('kpi-profit');
+    profitEl.textContent = fmtBRL(profit);
+    profitEl.className = 'kpi-value ' + (profit >= 0 ? 'sky' : 'negative');
+    $('kpi-margin').textContent = `Margem: ${margin}%`;
+
+    $('kpi-km').textContent = fmtKm(totalKm);
+    $('kpi-per-km').textContent = `${fmtBRL(perKm)} / km` + (loggedKm === 0 && rideKm > 0 ? ' (das corridas)' : '');
+    $('avg-per-ride').textContent = `Média: ${fmtBRL(avgRide)} / corrida`;
+  }
+
+  function renderSummary(records) {
+    const byApp = new Map();
+    records.filter(r => r.type === 'ride').forEach(r => {
+      const meta = APP_BY_NAME.get(r.app) || { name: r.app, color: '#94a3b8' };
+      const cur = byApp.get(meta.name) || { ...meta, total:0, count:0 };
+      cur.total += (r.amount||0) + (r.tip||0);
+      cur.count++;
+      byApp.set(meta.name, cur);
+    });
+    const list = [...byApp.values()].filter(v => v.count > 0).sort((a,b) => b.total - a.total);
+    const wrap = $('app-summary-list');
+    wrap.innerHTML = '';
+
+    if (list.length === 0) {
+      wrap.appendChild(el('div', 'summary-empty', 'Nenhuma corrida registrada neste período.'));
+      return list;
+    }
+    list.forEach(item => {
+      const node = el('div', 'summary-item');
+      const left = el('div', 'row');
+      left.style.gap = '.6rem';
+      const dot = el('span', 'summary-dot');
+      dot.style.background = item.color;
+      const info = el('div');
+      info.appendChild(el('div', 'summary-name', item.name));
+      info.appendChild(el('div', 'summary-meta', `${item.count} ${item.count === 1 ? 'corrida' : 'corridas'}`));
+      left.appendChild(dot);
+      left.appendChild(info);
+      node.appendChild(left);
+      node.appendChild(el('span', 'summary-value', fmtBRL(item.total)));
+      wrap.appendChild(node);
+    });
+    return list;
+  }
+
+  function renderChart(list) {
+    const canvas = $('appsChart');
+    if (!canvas || canvas.offsetParent === null) return;
+
+    const labels = list.map(i => i.name);
+    const data   = list.map(i => Number(i.total.toFixed(2)));
+    const colors = list.map(i => i.color);
+
+    if (chart) {
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = data;
+      chart.data.datasets[0].backgroundColor = colors;
+      chart.update('none');
+      return;
+    }
+
+    if (window.Chart) {
+      chart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label:'Ganhos (R$)', data, backgroundColor: colors, borderRadius: 8, borderSkipped: false }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display:false }, tooltip: { callbacks: { label: c => ' ' + fmtBRL(c.raw) } } },
+          scales: {
+            x: { ticks: { color:'#94a3b8', font:{ size:11 } }, grid: { display:false } },
+            y: { beginAtZero: true, ticks: { color:'#94a3b8', font:{ size:11 }, callback: v => 'R$ ' + v }, grid: { color:'rgba(148,163,184,.1)' } }
+          }
+        }
+      });
+    } else {
+      drawFallbackChart(canvas, list);
+    }
+  }
+
+  // Fallback em canvas puro caso Chart.js não carregue (offline)
+  function drawFallbackChart(canvas, list) {
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width  = rect.width  * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    if (list.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Sem dados no período', rect.width/2, rect.height/2);
+      return;
+    }
+
+    const pad = 40;
+    const chartW = rect.width - pad*2;
+    const chartH = rect.height - pad*2;
+    const max = Math.max(...list.map(i => i.total), 1);
+    const barW = chartW / list.length * 0.6;
+    const gap = chartW / list.length;
+
+    list.forEach((item, i) => {
+      const h = (item.total / max) * chartH;
+      const x = pad + i*gap + (gap - barW)/2;
+      const y = pad + chartH - h;
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      const r = 6;
+      ctx.moveTo(x+r, y); ctx.lineTo(x+barW-r, y);
+      ctx.quadraticCurveTo(x+barW, y, x+barW, y+r);
+      ctx.lineTo(x+barW, y+h); ctx.lineTo(x, y+h); ctx.lineTo(x, y+r);
+      ctx.quadraticCurveTo(x, y, x+r, y);
+      ctx.fill();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(item.name, x + barW/2, pad + chartH + 16);
+    });
+  }
+
+  function renderHistory(records) {
+    let filtered = records.slice();
+    if (state.typeFilter !== 'all') filtered = filtered.filter(r => r.type === state.typeFilter);
+    if (state.appFilter !== 'all')  filtered = filtered.filter(r => r.type === 'ride' && r.app === state.appFilter);
+
+    filtered.sort((a,b) => {
+      if (b.date !== a.date) return b.date.localeCompare(a.date);
+      return (b.createdAt||0) - (a.createdAt||0);
+    });
+
+    $('history-count-label').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro encontrado' : 'registros encontrados'}`;
+
+    const list = $('history-list');
+    list.innerHTML = '';
+
+    if (filtered.length === 0) {
+      list.appendChild(el('div', 'empty-state', 'Nenhum registro encontrado para os filtros selecionados.'));
+      return;
+    }
+
+    filtered.forEach(r => list.appendChild(buildHistoryItem(r)));
+  }
+
+  function buildHistoryItem(r) {
+    const item = el('div', 'history-item');
+    const body = el('div', 'history-body');
+    const tags = el('div', 'history-tags');
+
+    let badgeText = '', badgeCls = 'other', title = fmtDate(r.date), detail = '', valueTxt = '', valueCls = '';
+
+    if (r.type === 'ride') {
+      const meta = APP_BY_NAME.get(r.app);
+      badgeText = r.app; badgeCls = meta?.key || 'other';
+      const parts = [];
+      if (r.tip > 0) parts.push(`Gorjeta ${fmtBRL(r.tip)}`);
+      if (r.km > 0) parts.push(fmtKm(r.km));
+      if (r.note) parts.push(r.note);
+      detail = parts.join(' • ') || 'Corrida registrada';
+      valueTxt = '+ ' + fmtBRL((r.amount||0) + (r.tip||0));
+      valueCls = 'emerald';
+    } else if (r.type === 'km') {
+      badgeText = 'Km do Dia'; badgeCls = 'km';
+      const parts = [];
+      if (r.kmStart != null && r.kmEnd != null) parts.push(`${r.kmStart} → ${r.kmEnd}`);
+      if (r.note) parts.push(r.note);
+      detail = parts.join(' • ') || 'Quilometragem diária';
+      valueTxt = fmtKm(r.km); valueCls = 'amber';
+    } else if (r.type === 'fuel') {
+      badgeText = 'Gasolina'; badgeCls = 'fuel';
+      const parts = [];
+      if (r.liters > 0) parts.push(`${r.liters.toLocaleString('pt-BR',{minimumFractionDigits:2})} L`);
+      if (r.odo > 0) parts.push(`Odômetro ${r.odo} km`);
+      if (r.note) parts.push(r.note);
+      detail = parts.join(' • ') || 'Abastecimento';
+      valueTxt = '- ' + fmtBRL(r.amount); valueCls = 'rose';
+    }
+
+    const b = el('span', 'badge ' + badgeCls, badgeText);
+    tags.appendChild(b);
+    tags.appendChild(el('span', 'history-date', title));
+    body.appendChild(tags);
+    body.appendChild(el('div', 'history-detail', detail));
+    item.appendChild(body);
+
+    const actions = el('div', 'history-actions');
+    actions.appendChild(el('span', 'history-value ' + valueCls, valueTxt));
+    const del = el('button', 'history-del');
+    del.type = 'button';
+    del.title = 'Excluir registro';
+    del.setAttribute('aria-label', 'Excluir registro');
+    del.dataset.deleteId = r.id;
+    del.appendChild(iconSVG('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'));
+    actions.appendChild(del);
+    item.appendChild(actions);
+    return item;
+  }
+
+  function render() {
+    $('demo-banner').classList.toggle('hidden', !state.isDemo);
+
+    const recs = filtered();
+    renderKPIs(recs);
+    const list = renderSummary(recs);
+    // aguarda layout para o canvas ter tamanho
+    requestAnimationFrame(() => renderChart(list));
+    renderHistory(recs);
+  }
+
+  /* =================== TOAST =================== */
+  function toast(msg, isError = false) {
+    const t = $('toast');
+    const ic = $('toast-icon');
+    $('toast-msg').textContent = msg;
+    ic.className = 'toast-icon ' + (isError ? 'rose' : 'emerald');
+    ic.innerHTML = isError
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    t.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  /* =================== CONFIRM =================== */
+  function confirmDialog(title, msg, cb) {
+    $('confirm-title').textContent = title;
+    $('confirm-message').textContent = msg;
+    confirmCb = cb;
+    $('confirm-modal').classList.remove('hidden');
+  }
+  function closeConfirm() {
+    $('confirm-modal').classList.add('hidden');
+    confirmCb = null;
+  }
+
+  /* =================== DOWNLOAD =================== */
+  function download(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a);
+    try { a.click(); } catch { try { window.open(url, '_blank'); } catch {} }
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 2500);
+  }
+
+  /* =================== AUTH FLOW =================== */
+  function showApp() {
+    $('login-screen').classList.add('hidden');
+    $('app-content').classList.remove('hidden');
+    requestAnimationFrame(() => render());
+  }
+  function showLogin() {
+    closeConfirm();
+    $('backup-modal').classList.add('hidden');
+    if (chart) { try { chart.destroy(); } catch {} chart = null; }
+    $('login-screen').classList.remove('hidden');
+    $('app-content').classList.add('hidden');
+    const pwd = $('login-password');
+    const err = $('login-error');
+    if (pwd) pwd.value = '';
+    if (err) err.classList.add('hidden');
+    setTimeout(() => pwd?.focus(), 50);
+  }
+
+  function bindLogin() {
+    const form = $('login-form');
+    const pwd = $('login-password');
+    const err = $('login-error');
+    const errText = $('login-error-text');
+    const toggle = $('toggle-password');
+    const card = $('login-card');
+
+    toggle.addEventListener('click', () => {
+      const visible = pwd.type === 'text';
+      pwd.type = visible ? 'password' : 'text';
+      toggle.innerHTML = visible
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!pwd.value) {
+        errText.textContent = 'Digite a senha para continuar.';
+        err.classList.remove('hidden');
+        pwd.focus();
+        return;
+      }
+      if (pwd.value === PASSWORD) {
+        setAuthed();
+        showApp();
+        return;
+      }
+      errText.textContent = 'Senha incorreta. Tente novamente.';
+      err.classList.remove('hidden');
+      pwd.classList.add('error');
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 450);
+      setTimeout(() => { err.classList.add('hidden'); pwd.classList.remove('error'); }, 2500);
+      pwd.value = '';
+      pwd.focus();
+    });
+
+    $('btn-logout').addEventListener('click', () => { clearAuthed(); showLogin(); });
+  }
+
+  /* =================== APP BINDINGS =================== */
+  function bindAppChips() {
+    const wrap = $('app-chips');
+    wrap.innerHTML = '';
+    APPS.forEach(app => {
+      const btn = el('button', 'app-chip' + (state.selectedApp === app.name ? ' active ' + app.key : ''), app.name);
+      btn.type = 'button';
+      btn.dataset.app = app.name;
+      wrap.appendChild(btn);
+    });
+  }
+
+  function bindApp() {
+    // Chips
+    $('app-chips').addEventListener('click', e => {
+      const b = e.target.closest('[data-app]');
+      if (!b) return;
+      state.selectedApp = b.dataset.app;
+      bindAppChips();
+    });
+
+    // Tabs
+    document.querySelectorAll('.form-tabs [data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll('.form-tabs [data-tab]').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+          b.classList.toggle('ride', tab === 'ride');
+          b.classList.toggle('km',   tab === 'km');
+          b.classList.toggle('fuel', tab === 'fuel');
+          b.setAttribute('aria-selected', b.dataset.tab === tab);
+        });
+        $('form-ride').classList.toggle('hidden', tab !== 'ride');
+        $('form-km').classList.toggle('hidden',   tab !== 'km');
+        $('form-fuel').classList.toggle('hidden', tab !== 'fuel');
+      });
+    });
+
+    // Km mode
+    $('km-mode-odometer').addEventListener('click', () => setKmMode('odometer'));
+    $('km-mode-direct').addEventListener('click',   () => setKmMode('direct'));
+    ['km-start','km-end','km-total-direct'].forEach(id => $(id).addEventListener('input', updateKmPreview));
+
+    // Ride submit
+    $('form-ride').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = parseFloat($('ride-amount').value);
+      if (!(amount > 0)) return toast('Informe um valor ganho válido.', true);
+      const tip  = parseFloat($('ride-tip').value) || 0;
+      const km   = parseFloat($('ride-km').value) || 0;
+      const date = $('ride-date').value || todayISO();
+      const note = $('ride-note').value.trim();
+
+      state.records.push({
+        id: uid(), type:'ride', app: state.selectedApp,
+        amount, tip, km, date, note, createdAt: Date.now()
+      });
+      save(); render();
+      ['ride-amount','ride-tip','ride-km','ride-note'].forEach(id => $(id).value = '');
+      toast(`Corrida (${state.selectedApp}) registrada!`);
+    });
+
+    // Km submit
+    $('form-km').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = $('km-date').value || todayISO();
+      const note = $('km-note').value.trim();
+      const rec = { id: uid(), type:'km', date, note, createdAt: Date.now() };
+
+      if (state.kmMode === 'odometer') {
+        const s = parseFloat($('km-start').value);
+        const f = parseFloat($('km-end').value);
+        if (!(s >= 0) || !(f > s)) return toast('O Km Final deve ser maior que o Km Inicial.', true);
+        rec.kmStart = s; rec.kmEnd = f; rec.km = Number((f - s).toFixed(1));
+      } else {
+        const d = parseFloat($('km-total-direct').value);
+        if (!(d > 0)) return toast('Informe uma quilometragem válida.', true);
+        rec.km = Number(d.toFixed(1));
+      }
+      state.records.push(rec);
+      save(); render();
+      ['km-start','km-end','km-total-direct','km-note'].forEach(id => $(id).value = '');
+      updateKmPreview();
+      toast(`${fmtKm(rec.km)} registrados!`);
+    });
+
+    // Fuel submit
+    $('form-fuel').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = parseFloat($('fuel-amount').value);
+      if (!(amount > 0)) return toast('Informe o valor gasto com gasolina.', true);
+      const liters = parseFloat($('fuel-liters').value) || 0;
+      const odo    = parseFloat($('fuel-odo').value) || 0;
+      const date   = $('fuel-date').value || todayISO();
+      const note   = $('fuel-note').value.trim();
+
+      state.records.push({ id: uid(), type:'fuel', amount, liters, odo, date, note, createdAt: Date.now() });
+      save(); render();
+      ['fuel-amount','fuel-liters','fuel-odo','fuel-note'].forEach(id => $(id).value = '');
+      toast('Abastecimento registrado!');
+    });
+
+    // Period filter
+    $('period-filters').addEventListener('click', e => {
+      const b = e.target.closest('[data-period]');
+      if (!b) return;
+      state.period = b.dataset.period;
+      state.customDate = '';
+      $('filter-custom-date').value = '';
+      document.querySelectorAll('#period-filters [data-period]').forEach(x => x.classList.toggle('active', x.dataset.period === state.period));
+      render();
+    });
+    $('filter-custom-date').addEventListener('change', e => {
+      state.customDate = e.target.value;
+      document.querySelectorAll('#period-filters [data-period]').forEach(x => x.classList.remove('active'));
+      render();
+    });
+
+    // Type filter
+    $('type-filters').addEventListener('click', e => {
+      const b = e.target.closest('[data-type]');
+      if (!b) return;
+      state.typeFilter = b.dataset.type;
+      document.querySelectorAll('#type-filters [data-type]').forEach(x => x.classList.toggle('active', x.dataset.type === state.typeFilter));
+      render();
+    });
+
+    // App filter
+    $('filter-app-select').addEventListener('change', e => {
+      state.appFilter = e.target.value;
+      render();
+    });
+
+    // Delete
+    $('history-list').addEventListener('click', e => {
+      const b = e.target.closest('[data-delete-id]');
+      if (!b) return;
+      const id = b.dataset.deleteId;
+      confirmDialog('Excluir registro', 'Deseja remover este lançamento permanentemente?', () => {
+        state.records = state.records.filter(r => r.id !== id);
+        save(); render();
+        toast('Registro excluído.');
+      });
+    });
+
+    // Demo dismiss
+    $('btn-dismiss-demo').addEventListener('click', () => {
+      state.records = state.records.filter(r => !String(r.id).startsWith('d'));
+      state.isDemo = false;
+      store.set(KEYS.demo, '1');
+      save(); render();
+      toast('Registros de exemplo removidos!');
+    });
+
+    // Clear all
+    $('btn-clear-all').addEventListener('click', () => {
+      confirmDialog('Apagar tudo', 'Isso vai remover todos os registros salvos no navegador. Faça um backup antes se precisar.', () => {
+        state.records = [];
+        state.isDemo = false;
+        store.set(KEYS.demo, '1');
+        save(); render();
+        toast('Todos os registros foram apagados.');
+      });
+    });
+
+    // Export JSON
+    $('btn-export-json').addEventListener('click', () => {
+      const payload = { app:'MotoGanhos', exportedAt:new Date().toISOString(), records: state.records };
+      download(new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' }), `motoganhos_backup_${todayISO()}.json`);
+      toast('Download iniciado!');
+    });
+
+    // Export CSV
+    $('btn-export-csv').addEventListener('click', () => {
+      const header = ['Data','Tipo','App','Valor_BRL','Gorjeta_BRL','Km','Litros','Observacao'];
+      const rows = state.records.map(r => [
+        r.date || '',
+        r.type === 'ride' ? 'Corrida' : r.type === 'km' ? 'Km Dia' : 'Gasolina',
+        r.app || '',
+        r.amount != null ? String(r.amount).replace('.', ',') : '',
+        r.tip != null ? String(r.tip).replace('.', ',') : '',
+        r.km != null ? String(r.km).replace('.', ',') : '',
+        r.liters != null ? String(r.liters).replace('.', ',') : '',
+        `"${String(r.note || '').replace(/"/g, '""')}"`
+      ].join(';'));
+      const csv = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      download(new Blob([csv], { type:'text/csv;charset=utf-8;' }), `motoganhos_relatorio_${todayISO()}.csv`);
+      toast('CSV enviado para Downloads!');
+    });
+
+    // Backup modal
+    $('btn-backup-text').addEventListener('click', () => {
+      const payload = { app:'MotoGanhos', exportedAt:new Date().toISOString(), records: state.records };
+      $('backup-textarea').value = JSON.stringify(payload, null, 2);
+      $('backup-modal').classList.remove('hidden');
+    });
+    $('backup-modal-close').addEventListener('click', () => $('backup-modal').classList.add('hidden'));
+    $('btn-copy-backup').addEventListener('click', async () => {
+      const ta = $('backup-textarea');
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(ta.value);
+        else { ta.select(); document.execCommand('copy'); }
+        toast('Backup copiado!');
+      } catch { ta.select(); try { document.execCommand('copy'); } catch {} toast('Backup copiado!'); }
+    });
+    $('btn-paste-load').addEventListener('click', () => {
+      const txt = $('backup-textarea').value.trim();
+      if (!txt) return toast('Cole o código JSON antes de carregar.', true);
+      try {
+        const parsed = JSON.parse(txt);
+        const arr = Array.isArray(parsed) ? parsed : parsed.records;
+        if (!Array.isArray(arr)) return toast('JSON inválido.', true);
+        state.records = arr; state.isDemo = false;
+        store.set(KEYS.demo, '1'); save(); render();
+        $('backup-modal').classList.add('hidden');
+        toast(`${arr.length} registros carregados!`);
+      } catch { toast('Código JSON inválido.', true); }
+    });
+
+    // Import file
+    $('input-import-json').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const arr = Array.isArray(parsed) ? parsed : parsed.records;
+          if (!Array.isArray(arr)) return toast('Arquivo inválido.', true);
+          confirmDialog('Carregar registros', `Foram encontrados ${arr.length} registros. Substituir os atuais?`, () => {
+            state.records = arr; state.isDemo = false;
+            store.set(KEYS.demo, '1'); save(); render();
+            toast(`${arr.length} registros carregados!`);
+          });
+        } catch { toast('Erro ao ler JSON.', true); }
+        finally { e.target.value = ''; }
+      };
+      reader.readAsText(file);
+    });
+
+    // Confirm
+    $('confirm-cancel').addEventListener('click', closeConfirm);
+    $('confirm-ok').addEventListener('click', () => {
+      if (typeof confirmCb === 'function') confirmCb();
+      closeConfirm();
+    });
+  }
+
+  function setKmMode(mode) {
+    state.kmMode = mode;
+    const isOdo = mode === 'odometer';
+    $('km-mode-odometer').classList.toggle('active', isOdo);
+    $('km-mode-odometer').classList.toggle('amber', isOdo);
+    $('km-mode-direct').classList.toggle('active', !isOdo);
+    $('km-mode-direct').classList.toggle('amber', !isOdo);
+    $('km-odometer-fields').classList.toggle('hidden', !isOdo);
+    $('km-direct-field').classList.toggle('hidden', isOdo);
+    updateKmPreview();
+  }
+
+  function updateKmPreview() {
+    const out = $('km-preview-val');
+    if (state.kmMode === 'odometer') {
+      const s = parseFloat($('km-start').value);
+      const e = parseFloat($('km-end').value);
+      out.textContent = (!isNaN(s) && !isNaN(e) && e >= s) ? fmtKm(e - s) : '0,0 km';
+    } else {
+      const d = parseFloat($('km-total-direct').value);
+      out.textContent = (!isNaN(d) && d > 0) ? fmtKm(d) : '0,0 km';
+    }
+  }
+
+  /* =================== INIT =================== */
+  function init() {
+    load();
+
+    const t = todayISO();
+    ['ride-date','km-date','fuel-date'].forEach(id => { const el = $(id); if (el) el.value = t; });
+
+    // Popula select de apps
+    const sel = $('filter-app-select');
+    APPS.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.name; opt.textContent = a.name;
+      sel.appendChild(opt);
+    });
+
+    bindLogin();
+    bindAppChips();
+    bindApp();
+
+    if (isAuthed()) showApp();
+    else showLogin();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
